@@ -1,0 +1,2352 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>El Mapa de los Anhelos ✨</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Cute rounded fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --font-display: 'Fredoka', system-ui, -apple-system, sans-serif;
+      --font-body: 'Quicksand', system-ui, -apple-system, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-body);
+      background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 35%, #10b981 70%, #be123c 100%);
+      min-height: 100vh;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #2b2d42;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: var(--font-display);
+    }
+
+    /* Floating animation for petals and icons */
+    @keyframes floatSoft {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-9px) rotate(5deg); }
+    }
+    .animate-float {
+      animation: floatSoft 3.2s ease-in-out infinite;
+    }
+    .animate-float-delay {
+      animation: floatSoft 3.8s ease-in-out infinite 0.7s;
+    }
+
+    /* Bubble tactile buttons */
+    .btn-bubble {
+      font-family: var(--font-display);
+      transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
+      box-shadow: 0 5px 0 rgba(0, 0, 0, 0.22), 0 12px 24px rgba(0, 0, 0, 0.18);
+    }
+    .btn-bubble:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.04);
+      box-shadow: 0 7px 0 rgba(0, 0, 0, 0.22), 0 16px 28px rgba(0, 0, 0, 0.22);
+    }
+    .btn-bubble:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.22), 0 6px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    /* Game Canvas container */
+    #game-shell {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      max-width: 100%;
+      max-height: 100%;
+      overflow: hidden;
+      background: #0f172a;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Envelope animation */
+    .envelope-wrapper {
+      perspective: 1000px;
+    }
+    .envelope-card {
+      animation: letterReveal 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      transform-origin: center top;
+    }
+    @keyframes letterReveal {
+      0% { transform: scale(0.92) translateY(18px); opacity: 0; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+
+    /* Heart & flower explosion */
+    @keyframes heartBurst {
+      0% { transform: translate(0, 0) scale(0.4); opacity: 1; }
+      80% { opacity: 1; }
+      100% { transform: translate(var(--tx), var(--ty)) scale(1.4) rotate(var(--rot)); opacity: 0; }
+    }
+    .burst-heart {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      font-size: 28px;
+      animation: heartBurst 1.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Toast pop for K-drama & Book Moments */
+    @keyframes slideInMoment {
+      0% { transform: translateY(-20px) scale(0.9); opacity: 0; }
+      12% { transform: translateY(0) scale(1.02); opacity: 1; }
+      20% { transform: translateY(0) scale(1); opacity: 1; }
+      88% { transform: translateY(0) scale(1); opacity: 1; }
+      100% { transform: translateY(-16px) scale(0.94); opacity: 0; }
+    }
+    .moment-toast {
+      animation: slideInMoment 4.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Soft checkpoint banner */
+    @keyframes bannerPop {
+      0% { transform: translateY(-16px) scale(0.92); opacity: 0; }
+      15% { transform: translateY(0) scale(1); opacity: 1; }
+      82% { transform: translateY(0) scale(1); opacity: 1; }
+      100% { transform: translateY(-12px) scale(0.95); opacity: 0; }
+    }
+    .checkpoint-banner {
+      animation: bannerPop 3.4s ease-in-out forwards;
+    }
+
+    /* Custom subtle scrollbar */
+    .soft-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .soft-scroll::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.45);
+      border-radius: 999px;
+    }
+
+    /* Animated mini equalizer bars for Now Playing pill */
+    @keyframes eqBounce {
+      0%, 100% { height: 4px; }
+      50% { height: 13px; }
+    }
+    .eq-bar {
+      width: 3px;
+      height: 5px;
+      border-radius: 999px;
+      background: currentColor;
+      display: inline-block;
+      animation: eqBounce 0.75s ease-in-out infinite;
+    }
+    .eq-bar:nth-child(2) { animation-delay: 0.2s; }
+    .eq-bar:nth-child(3) { animation-delay: 0.4s; }
+    .eq-paused .eq-bar {
+      animation: none;
+      height: 4px;
+      opacity: 0.5;
+    }
+  </style>
+</head>
+<body>
+  <div id="game-shell">
+    <!-- MAIN CANVAS -->
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- HUD (Visible during gameplay) -->
+    <div id="hud" class="hidden absolute inset-x-0 top-0 p-2.5 sm:p-4 pointer-events-none z-20 flex flex-col gap-2">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <!-- Left: Level badge & Progress -->
+        <div class="bg-white/88 backdrop-blur-md border-2 border-white rounded-2xl px-3 py-1.5 shadow-lg flex items-center gap-2.5 min-w-[190px] sm:min-w-[260px]">
+          <span id="zoneDot" class="w-3.5 h-3.5 rounded-full bg-blue-600 shadow-inner shrink-0"></span>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between gap-2 text-[11px] sm:text-xs font-bold text-slate-800 leading-tight">
+              <span id="zoneLabel" class="truncate">Nivel 1 · Stray Kids</span>
+              <span id="progressPct" class="shrink-0">0%</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden mt-1">
+              <div id="progressBar" class="h-full w-0 rounded-full transition-all duration-150 bg-blue-600"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Counters, Hearts & Audio Toggle -->
+        <div class="flex items-center gap-1.5 sm:gap-2 pointer-events-auto">
+          <div class="bg-white/88 backdrop-blur-md border-2 border-white rounded-2xl px-2.5 py-1.5 shadow-lg flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-700 pointer-events-none">
+            <span class="flex items-center gap-1" title="Dalias">
+              <span>🌺</span><span id="dahliaCount">0</span>
+            </span>
+            <span class="text-slate-300">|</span>
+            <span class="flex items-center gap-1" title="Lirios">
+              <span>🌸</span><span id="lilyCount">0</span>
+            </span>
+            <span class="text-slate-300">|</span>
+            <span class="flex items-center gap-1" title="Pequeños Momentos">
+              <span>📖</span><span id="momentCount">0</span>
+            </span>
+            <span id="comboPill" class="hidden bg-amber-100 text-amber-700 border border-amber-300 rounded-full px-1.5 py-0.5 text-[10px] font-bold">x1</span>
+          </div>
+
+          <div class="bg-white/88 backdrop-blur-md border-2 border-white rounded-2xl px-2 py-1.5 shadow-lg flex items-center gap-0.5 pointer-events-none" id="heartsContainer" title="Misty & Dinky te cuidan">
+            <span class="text-rose-500 text-sm sm:text-base">💖</span>
+            <span class="text-rose-500 text-sm sm:text-base">💖</span>
+            <span class="text-rose-500 text-sm sm:text-base">💖</span>
+          </div>
+
+          <button id="muteBtn" type="button" class="bg-white/90 hover:bg-white border-2 border-white rounded-2xl px-2.5 py-1.5 shadow-lg text-sm sm:text-base font-bold text-slate-700 active:scale-95 transition" title="Silenciar / Activar música">
+            🔊
+          </button>
+
+          <button id="menuBtn" type="button" class="bg-white/90 hover:bg-white border-2 border-white rounded-2xl px-2.5 py-1.5 shadow-lg text-xs sm:text-sm font-bold text-slate-700 active:scale-95 transition" title="Elegir nivel">
+            ☰
+          </button>
+        </div>
+      </div>
+
+      <!-- Subtle Bias Easter Egg + Companion Badge -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <div class="bg-white/78 backdrop-blur-sm border border-white/90 rounded-full px-2.5 py-0.5 text-[10px] sm:text-[11px] font-bold text-slate-700 shadow flex items-center gap-1.5">
+            <span>🐱 Misty</span>
+            <span class="text-pink-500">&amp;</span>
+            <span>🐈 Dinky</span>
+            <span class="hidden sm:inline text-slate-500 font-semibold">• Doble salto y planeo</span>
+          </div>
+        </div>
+
+        <div id="biasBadge" class="bg-white/85 backdrop-blur-sm border border-white/90 rounded-full px-3 py-0.5 text-[10px] sm:text-[11px] font-bold text-slate-700 shadow flex items-center gap-1.5">
+          <span id="hudBiasEmoji">✨</span>
+          <span id="hudBiasName">SKZ · Lee Know</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Floating Checkpoint Banner Container -->
+    <div id="checkpointLayer" class="pointer-events-none absolute inset-x-0 top-24 sm:top-28 z-30 flex justify-center px-3"></div>
+
+    <!-- Floating K-drama & Book Moment Toast Container -->
+    <div id="toastLayer" class="pointer-events-none absolute inset-x-3 sm:left-auto sm:right-5 top-24 sm:top-28 z-30 flex flex-col items-center sm:items-end gap-2"></div>
+
+    <!-- Bottom Mobile/Desktop Jump Control (during gameplay) -->
+    <div id="jumpControls" class="hidden absolute bottom-4 sm:bottom-6 inset-x-0 z-20 flex items-center justify-center pointer-events-none px-4">
+      <button id="jumpBtn" type="button" class="pointer-events-auto btn-bubble bg-gradient-to-b from-pink-400 to-rose-500 text-white border-4 border-white rounded-full px-10 sm:px-14 py-3.5 sm:py-4 text-lg sm:text-xl font-bold tracking-wide flex items-center gap-2">
+        <span>✨ SALTAR</span>
+      </button>
+    </div>
+
+    <!-- START SCREEN (with Level Select) -->
+    <div id="startScreen" class="absolute inset-0 z-40 flex items-center justify-center p-3 sm:p-5 bg-gradient-to-b from-slate-950/80 via-blue-950/65 to-rose-950/80 backdrop-blur-sm overflow-y-auto soft-scroll">
+      <div class="relative w-full max-w-xl bg-white/94 backdrop-blur-md border-4 border-white rounded-3xl shadow-2xl p-5 sm:p-7 text-center my-auto">
+        <!-- Floating decorative petals -->
+        <span class="animate-float absolute -top-5 -left-4 text-4xl drop-shadow">🌺</span>
+        <span class="animate-float-delay absolute -top-5 -right-4 text-4xl drop-shadow">🌸</span>
+        <span class="animate-float-delay absolute -bottom-4 -left-3 text-3xl drop-shadow">✨</span>
+        <span class="animate-float absolute -bottom-4 -right-3 text-3xl drop-shadow">💖</span>
+
+        <!-- Cute SVG Cats representing Misty & Dinky -->
+        <div class="flex items-center justify-center gap-5 mb-2.5">
+          <div class="flex flex-col items-center animate-float">
+            <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-amber-50 border-4 border-amber-300 flex items-center justify-center shadow-inner">
+              <svg viewBox="0 0 64 64" class="w-12 h-12 sm:w-14 sm:h-14" aria-label="Misty">
+                <!-- Orejas calicó: izquierda naranja, derecha negra -->
+                <polygon points="14,26 10,8 28,18" fill="#d97706" stroke="#1f2937" stroke-width="2.2" stroke-linejoin="round"/>
+                <polygon points="50,26 54,8 36,18" fill="#1f2937" stroke="#1f2937" stroke-width="2.2" stroke-linejoin="round"/>
+                <polygon points="15,22 13,13 23,18" fill="#fed7aa"/>
+                <polygon points="49,22 51,13 41,18" fill="#4b5563"/>
+                <!-- Cabeza blanca base -->
+                <ellipse cx="32" cy="36" rx="22" ry="18" fill="#fffdf9" stroke="#1f2937" stroke-width="2.4"/>
+                <!-- Parche naranja (izquierda) y negro (derecha) como Misty -->
+                <path d="M12 31 C12 22, 22 18, 28 22 C26 30, 22 36, 12 36 Z" fill="#e07a2f"/>
+                <path d="M52 31 C52 22, 42 18, 36 22 C38 30, 42 36, 52 36 Z" fill="#1f2937"/>
+                <path d="M14 40 C16 44, 21 45, 25 41 C22 38, 17 37, 14 40 Z" fill="#1f2937"/>
+                <!-- Moñito crema con lunares -->
+                <circle cx="21" cy="18" r="2.6" fill="#e5e7d8" stroke="#4b5563" stroke-width="1"/>
+                <polygon points="21,18 14,14 14,22" fill="#e5e7d8" stroke="#4b5563" stroke-width="1"/>
+                <polygon points="21,18 28,14 28,22" fill="#e5e7d8" stroke="#4b5563" stroke-width="1"/>
+                <circle cx="17" cy="17" r="0.8" fill="#1f2937"/>
+                <circle cx="25" cy="19" r="0.8" fill="#1f2937"/>
+                <!-- Ojos verde-miel -->
+                <circle cx="23" cy="34" r="3.4" fill="#84a957" stroke="#1f2937" stroke-width="1.2"/>
+                <circle cx="41" cy="34" r="3.4" fill="#84a957" stroke="#1f2937" stroke-width="1.2"/>
+                <circle cx="23" cy="34" r="1.6" fill="#111827"/>
+                <circle cx="41" cy="34" r="1.6" fill="#111827"/>
+                <circle cx="24" cy="32.8" r="0.9" fill="#ffffff"/>
+                <circle cx="42" cy="32.8" r="0.9" fill="#ffffff"/>
+                <!-- Hocico y nariz -->
+                <path d="M29 40 Q32 43 35 40" fill="none" stroke="#374151" stroke-width="1.8" stroke-linecap="round"/>
+                <circle cx="32" cy="38.2" r="1.5" fill="#f48fb1"/>
+              </svg>
+            </div>
+            <span class="text-[11px] font-bold text-amber-800 mt-1 bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-200">Misty 🎀</span>
+          </div>
+
+          <div class="text-2xl animate-pulse">💕</div>
+
+          <div class="flex flex-col items-center animate-float-delay">
+            <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-slate-100 border-4 border-amber-400 flex items-center justify-center shadow-inner">
+              <svg viewBox="0 0 64 64" class="w-10 h-10 sm:w-12 sm:h-12" aria-label="Dinky">
+                <!-- Orejas negras de gatito tuxedo -->
+                <polygon points="15,27 11,9 29,19" fill="#1f2937" stroke="#111827" stroke-width="2.2" stroke-linejoin="round"/>
+                <polygon points="49,27 53,9 35,19" fill="#1f2937" stroke="#111827" stroke-width="2.2" stroke-linejoin="round"/>
+                <polygon points="16,23 14,14 24,19" fill="#fbcfe8"/>
+                <polygon points="48,23 50,14 40,19" fill="#fbcfe8"/>
+                <!-- Cabeza blanca base -->
+                <ellipse cx="32" cy="38" rx="20" ry="17" fill="#fffdf9" stroke="#111827" stroke-width="2.3"/>
+                <!-- Parches negros tuxedo (frente y lados dejando franja blanca al centro) -->
+                <path d="M12 36 C12 22, 24 20, 29 24 L27 32 C22 33, 17 34, 12 36 Z" fill="#1f2937"/>
+                <path d="M52 36 C52 22, 40 20, 35 24 L37 32 C42 33, 47 34, 52 36 Z" fill="#1f2937"/>
+                <!-- Ojos ámbar-verdosos como Dinky -->
+                <circle cx="24" cy="36" r="3.4" fill="#d97706" stroke="#111827" stroke-width="1.2"/>
+                <circle cx="40" cy="36" r="3.4" fill="#d97706" stroke="#111827" stroke-width="1.2"/>
+                <circle cx="24" cy="36" r="2.2" fill="#84a957"/>
+                <circle cx="40" cy="36" r="2.2" fill="#84a957"/>
+                <circle cx="24" cy="36" r="1.4" fill="#111827"/>
+                <circle cx="40" cy="36" r="1.4" fill="#111827"/>
+                <circle cx="25" cy="34.8" r="0.9" fill="#ffffff"/>
+                <circle cx="41" cy="34.8" r="0.9" fill="#ffffff"/>
+                <!-- Naricita rosada -->
+                <path d="M29.5 41.5 Q32 44 34.5 41.5" fill="none" stroke="#374151" stroke-width="1.8" stroke-linecap="round"/>
+                <ellipse cx="32" cy="40" rx="2.3" ry="1.7" fill="#f9a8d4"/>
+              </svg>
+            </div>
+            <span class="text-[11px] font-bold text-slate-700 mt-1 bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-200">Dinky 🐾</span>
+          </div>
+        </div>
+
+        <h1 class="font-display text-3xl sm:text-4xl font-bold bg-gradient-to-r from-blue-600 via-emerald-600 to-rose-500 bg-clip-text text-transparent leading-tight mb-1.5">
+          El Mapa de los Anhelos
+        </h1>
+
+        <p class="text-slate-600 text-xs sm:text-sm font-semibold leading-relaxed mb-4">
+          Recorre <strong>6 niveles musicales</strong> con <strong>Misty</strong> y <strong>Dinky</strong>, recoge dalias, lirios y descubre <em>pequeños momentos</em> de tus K-dramas y libros favoritos.
+        </p>
+
+        <!-- Primary Start Button -->
+        <button id="startBtn" type="button" class="btn-bubble w-full bg-gradient-to-r from-blue-600 via-emerald-500 to-rose-500 text-white border-4 border-white rounded-full py-3 px-6 text-lg font-bold tracking-wide mb-4">
+          Comenzar desde el Nivel 1 ✨
+        </button>
+
+        <!-- Quick Level Select -->
+        <div class="text-left">
+          <div class="text-[11px] font-bold text-slate-500 uppercase tracking-wider text-center mb-2">
+            🎵 O elige un nivel directamente:
+          </div>
+          <div id="levelSelectGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <p class="text-[11px] text-slate-400 font-semibold mt-4">
+          Controles: Toca la pantalla / botón o presiona <strong>Espacio / ↑</strong> (Doble salto)
+        </p>
+
+        <div class="mt-3 flex justify-center">
+          <button id="openAudioModalBtn" type="button" class="text-[11px] font-bold text-slate-500 hover:text-blue-600 bg-slate-100 hover:bg-blue-50 border border-slate-200 rounded-full px-3 py-1 transition flex items-center gap-1.5">
+            <span>🎵</span>
+            <span>Audio personalizado (opcional)</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- OPTIONAL CUSTOM MP3 AUDIO MODAL -->
+    <div id="audioModal" class="hidden absolute inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/78 backdrop-blur-md overflow-y-auto soft-scroll">
+      <div class="w-full max-w-md bg-white/96 border-4 border-white rounded-3xl p-5 sm:p-6 shadow-2xl my-auto">
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="font-display text-xl font-bold text-slate-800">🎵 Audio personalizado</h3>
+          <button id="closeAudioModalBtn" type="button" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 font-bold text-slate-600 flex items-center justify-center">✕</button>
+        </div>
+        <p class="text-xs text-slate-500 font-semibold leading-relaxed mb-3">
+          Si tienes los archivos <strong>.mp3</strong> en tu dispositivo, puedes adjuntarlos para esta sesión. Si no cargas ninguno, el juego usará automáticamente la música chiptune integrada para cada canción.
+        </p>
+        <div id="customAudioList" class="flex flex-col gap-2 max-h-[55vh] overflow-y-auto soft-scroll pr-1">
+          <!-- Populated dynamically -->
+        </div>
+        <div class="mt-4 flex justify-end">
+          <button id="doneAudioModalBtn" type="button" class="btn-bubble bg-gradient-to-r from-blue-600 to-rose-500 text-white border-2 border-white rounded-full px-5 py-2 text-sm font-bold">
+            Listo ✨
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- LEVEL TRANSITION SCREEN -->
+    <div id="transitionScreen" class="hidden absolute inset-0 z-40 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-md">
+      <div class="w-full max-w-md bg-white/95 border-4 border-white rounded-3xl p-6 sm:p-8 text-center shadow-2xl">
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-bold mb-3">
+          <span>✅ ¡Nivel completado!</span>
+        </div>
+
+        <h2 id="transTitle" class="font-display text-2xl sm:text-3xl font-bold text-slate-800 mb-1">
+          Nivel 1 completado
+        </h2>
+        <p id="transNextLabel" class="text-sm sm:text-base font-bold text-blue-600 mb-2">
+          Siguiente: Nivel 2 · TXT
+        </p>
+
+        <div id="transNextSong" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-xs font-bold text-blue-700 mb-2">
+          ♪ Happily Ever After
+        </div>
+
+        <div id="transBiasPlayed" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-pink-50 border border-pink-200 text-xs font-bold text-rose-600 mb-2">
+          Jugaste con: Lee Know 🐰
+        </div>
+
+        <div id="transBiasPill" class="inline-block px-3 py-1 rounded-full bg-slate-100 border border-slate-200 text-xs font-bold text-slate-600 mb-4">
+          TXT · Soobin, Yeonjun
+        </div>
+
+        <!-- Mini moment unlocked preview if any -->
+        <div id="transMomentPreview" class="hidden bg-pink-50 border-2 border-pink-200 rounded-2xl p-3 mb-5 text-xs sm:text-sm font-semibold text-slate-700 leading-snug">
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <button id="nextLevelBtn" type="button" class="btn-bubble flex-1 bg-gradient-to-r from-blue-500 via-emerald-500 to-rose-500 text-white border-4 border-white rounded-full py-3 px-5 text-base font-bold">
+            Elegir Bias &amp; Seguir 🎵
+          </button>
+          <button id="transMenuBtn" type="button" class="btn-bubble bg-slate-100 text-slate-700 border-2 border-slate-200 rounded-full py-3 px-4 text-sm font-bold">
+            Niveles
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- BIAS CHARACTER SELECTOR MODAL (Shown before every level) -->
+    <div id="biasSelectScreen" class="hidden absolute inset-0 z-45 flex items-center justify-center p-3 sm:p-5 bg-slate-950/78 backdrop-blur-md overflow-y-auto soft-scroll">
+      <div class="relative w-full max-w-xl bg-white/95 border-4 border-white rounded-3xl p-5 sm:p-7 text-center shadow-2xl my-auto">
+        <div id="biasSelectBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-100 text-blue-700 text-xs font-bold mb-2">
+          Nivel 1 · Stray Kids
+        </div>
+
+        <div id="biasSelectSong" class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-slate-100 border border-slate-200 text-[11px] font-bold text-slate-700 mb-2 ml-1">
+          ♪ Blind Spot
+        </div>
+
+        <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-800 mb-1">
+          Elige a tu bias para este nivel ✨
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-500 font-semibold mb-4">
+          Toca una tarjeta para jugar con su estilo y acompañarte con <strong>Misty</strong> y <strong>Dinky</strong>.
+        </p>
+
+        <div id="biasCardsGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-3 justify-center mb-5">
+          <!-- Populated dynamically with cute chibi SVG avatars -->
+        </div>
+
+        <div class="flex items-center justify-center gap-3">
+          <button id="biasBackBtn" type="button" class="btn-bubble bg-slate-100 text-slate-700 border-2 border-slate-200 rounded-full py-2.5 px-5 text-sm font-bold">
+            ← Volver
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- VICTORY / FINAL LETTER SCREEN -->
+    <div id="victoryScreen" class="hidden absolute inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-gradient-to-br from-blue-950/88 via-emerald-950/82 to-rose-950/88 backdrop-blur-md overflow-y-auto soft-scroll">
+      <div class="w-full max-w-2xl my-auto py-4 flex flex-col items-center gap-4">
+        <!-- Victory Header -->
+        <div class="text-center text-white">
+          <div class="inline-flex items-center gap-2 bg-white/20 backdrop-blur-sm border border-white/30 rounded-full px-4 py-1 text-xs sm:text-sm font-bold mb-2">
+            <span>🎉 ¡Completaste los 6 niveles!</span>
+          </div>
+          <h2 class="font-display text-3xl sm:text-4xl font-bold drop-shadow-md">
+            Tu Carta Especial 💌
+          </h2>
+        </div>
+
+        <!-- Final Stats -->
+        <div class="grid grid-cols-3 gap-2 sm:gap-3 w-full">
+          <div class="bg-white/92 rounded-2xl p-2.5 sm:p-3 text-center shadow-lg border-2 border-rose-200">
+            <div class="text-xl sm:text-2xl">🌺</div>
+            <div id="finalDahlias" class="font-display text-xl sm:text-2xl font-bold text-rose-600">0</div>
+            <div class="text-[11px] font-bold text-slate-500">Dalias</div>
+          </div>
+          <div class="bg-white/92 rounded-2xl p-2.5 sm:p-3 text-center shadow-lg border-2 border-emerald-200">
+            <div class="text-xl sm:text-2xl">🌸</div>
+            <div id="finalLilies" class="font-display text-xl sm:text-2xl font-bold text-emerald-600">0</div>
+            <div class="text-[11px] font-bold text-slate-500">Lirios</div>
+          </div>
+          <div class="bg-white/92 rounded-2xl p-2.5 sm:p-3 text-center shadow-lg border-2 border-blue-200">
+            <div class="text-xl sm:text-2xl">🏆</div>
+            <div id="finalLevels" class="font-display text-xl sm:text-2xl font-bold text-blue-600">0/6</div>
+            <div class="text-[11px] font-bold text-slate-500">Niveles</div>
+          </div>
+        </div>
+
+        <!-- Sealed Envelope / Heartfelt Letter -->
+        <div id="envelopeBox" class="envelope-wrapper w-full">
+          <div id="sealedPrompt" class="bg-gradient-to-br from-rose-100 via-white to-blue-100 border-4 border-white rounded-3xl p-6 text-center shadow-2xl cursor-pointer transition hover:scale-[1.01]" role="button" tabindex="0">
+            <div class="text-5xl sm:text-6xl mb-2 animate-float">💌</div>
+            <div class="flex items-center justify-center gap-2 mb-1">
+              <span class="text-2xl">🌺</span>
+              <h3 class="font-display text-xl sm:text-2xl font-bold text-slate-800">Sobre sellado con dalia y lirio</h3>
+              <span class="text-2xl">🌸</span>
+            </div>
+            <p class="text-sm text-slate-600 font-semibold mb-4">Toca para abrir tu carta final</p>
+            <button id="openLetterBtn" type="button" class="btn-bubble bg-gradient-to-r from-rose-400 to-pink-500 text-white border-2 border-white rounded-full px-6 py-2.5 text-sm sm:text-base font-bold">
+              Abrir Carta 🌺
+            </button>
+          </div>
+
+          <div id="letterContent" class="hidden envelope-card bg-white/96 border-4 border-pink-200 rounded-3xl p-5 sm:p-7 shadow-2xl relative overflow-hidden">
+            <div class="absolute top-2 right-3 text-2xl opacity-70">🌺</div>
+            <div class="absolute bottom-2 left-3 text-2xl opacity-70">🌸</div>
+            <p id="letterText" class="text-slate-700 text-sm sm:text-base leading-relaxed font-semibold text-center relative z-10 italic">
+              «Las estrellas no se tocan, pero aun así nos guían.» — Aunque estemos lejos, quiero que sepas que quiero entender tu mundo entero mi niña, saber que cosas amas, tus miedos, tus sueños y saber que hace brillar tus ojitos bellos. No quiero que dudes ni un segundo de lo que siento; esto es real, y quiero que sea nuestro.
+            </p>
+            <div class="mt-4 text-center">
+              <span class="inline-block text-xs font-bold text-rose-500 bg-rose-50 px-3 py-1 rounded-full border border-rose-200">
+                Inspirado en El mapa de los anhelos 💙💚❤️
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Unlocked "Pequeños Momentos" Gallery -->
+        <div class="w-full bg-white/90 backdrop-blur-sm border-2 border-white rounded-2xl p-4 shadow-xl">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-display text-sm sm:text-base font-bold text-slate-800">📖 Momentos de K-dramas y Libros</h3>
+            <span id="momentsCounterLabel" class="text-xs font-bold text-rose-600">0 / 6</span>
+          </div>
+          <div id="unlockedMomentsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- Biases Played Journey Recap -->
+        <div id="biasRecapBox" class="w-full bg-white/90 backdrop-blur-sm border-2 border-white rounded-2xl p-4 shadow-xl">
+          <div class="flex items-center justify-between mb-2.5">
+            <h3 class="font-display text-sm sm:text-base font-bold text-slate-800">🎤 Tu equipo de bias en el viaje</h3>
+            <span id="biasRecapCount" class="text-xs font-bold text-blue-600">0 elegidos</span>
+          </div>
+          <div id="biasRecapGrid" class="flex flex-wrap gap-2 justify-center sm:justify-start">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- Final Interactive Buttons -->
+        <div class="flex flex-wrap items-center justify-center gap-3 w-full">
+          <button id="replayBtn" type="button" class="btn-bubble flex-1 min-w-[170px] bg-white text-slate-700 border-4 border-blue-200 rounded-full py-3 px-5 text-base font-bold">
+            Elegir Nivel / Jugar 🔄
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /*************************************************************************
+     * 1. CONFIGURACIÓN PERSONALIZABLE (CARTA Y MOMENTOS)
+     *************************************************************************/
+    const FINAL_LETTER_MESSAGE =
+      "«Las estrellas no se tocan, pero aun así nos guían.» — Aunque estemos lejos, quiero que sepas que quiero entender tu mundo entero mi niña, saber que cosas amas, tus miedos, tus sueños y saber que hace brillar tus ojitos bellos. No quiero que dudes ni un segundo de lo que siento; esto es real, y quiero que sea nuestro.";
+
+    // Pequeños Momentos de K-dramas y Libros (1 principal por nivel + desbloqueables)
+    const MEMORIES = [
+      {
+        id: "amor",
+        title: "Amor en la puerta de al lado",
+        kind: "K-drama",
+        emoji: "🚪",
+        color: "#2563eb",
+        text: "Como en Amor en la puerta de al lado, lo mejor de la historia es cuando alguien se queda cerca incluso en los días difíciles."
+      },
+      {
+        id: "magia",
+        title: "El sonido de la magia",
+        kind: "K-drama",
+        emoji: "🪄",
+        color: "#0ea5e9",
+        text: "Tú tienes ese efecto de El sonido de la magia: hacer que cualquier día normal se sienta diferente solo con hablar contigo."
+      },
+      {
+        id: "propuesta",
+        title: "Propuesta laboral",
+        kind: "K-drama",
+        emoji: "💼",
+        color: "#be123c",
+        text: "Prometo no inventar excusas raras como en Propuesta laboral; solo quiero que sepas de frente que me gustas de verdad."
+      },
+      {
+        id: "principe",
+        title: "El príncipe cruel",
+        kind: "Libro",
+        emoji: "👑",
+        color: "#10b981",
+        text: "Ni toda la estrategia de Jude se compara con las ganas que tengo de ganarme un lugar contigo."
+      },
+      {
+        id: "invisible",
+        title: "Invisible",
+        kind: "Libro",
+        emoji: "✨",
+        color: "#059669",
+        text: "A veces la distancia hace que uno se sienta lejos, pero contigo nunca te vas a sentir invisible para mí."
+      },
+      {
+        id: "mapa",
+        title: "El mapa de los anhelos",
+        kind: "Libro",
+        emoji: "🗺️",
+        color: "#e11d48",
+        text: "Si tuviera que dibujar un mapa de lo que quiero ahora mismo, definitivamente llevaría tu nombre."
+      }
+    ];
+
+    // 6 Niveles temáticos por grupo K-pop
+    const LEVELS = [
+      {
+        id: 0,
+        number: 1,
+        group: "Stray Kids",
+        short: "SKZ",
+        song: "Blind Spot",
+        biases: "Lee Know, Hyunjin, Seungmin",
+        badgeClass: "bg-blue-700 text-white",
+        dotColor: "bg-blue-600",
+        barColor: "linear-gradient(90deg, #1d4ed8, #38bdf8)",
+        skyTop: [10, 22, 68],
+        skyBot: [29, 78, 216],
+        groundBase: "#0f172a",
+        groundTop: "#38bdf8",
+        duration: 24,
+        speed: 375,
+        turbo: false,
+        vibe: "Azul Eléctrico ⚡",
+        memoryIndex: 0
+      },
+      {
+        id: 1,
+        number: 2,
+        group: "TXT",
+        short: "TXT",
+        song: "Happily Ever After",
+        biases: "Soobin, Yeonjun",
+        badgeClass: "bg-sky-500 text-white",
+        dotColor: "bg-sky-400",
+        barColor: "linear-gradient(90deg, #0284c7, #bae6fd)",
+        skyTop: [12, 74, 110],
+        skyBot: [125, 211, 252],
+        groundBase: "#0369a1",
+        groundTop: "#e0f2fe",
+        duration: 25,
+        speed: 400,
+        turbo: false,
+        vibe: "Cielo & Estrellas ✨",
+        memoryIndex: 1
+      },
+      {
+        id: 2,
+        number: 3,
+        group: "ENHYPEN",
+        short: "ENHYPEN",
+        song: "Moonstruck",
+        biases: "Jake, Sunoo",
+        badgeClass: "bg-rose-900 text-white",
+        dotColor: "bg-rose-700",
+        barColor: "linear-gradient(90deg, #881337, #fb7185)",
+        skyTop: [54, 6, 20],
+        skyBot: [159, 18, 57],
+        groundBase: "#3b0714",
+        groundTop: "#fb7185",
+        duration: 26,
+        speed: 425,
+        turbo: false,
+        vibe: "Carmesí Terciopelo 🥀",
+        memoryIndex: 2
+      },
+      {
+        id: 3,
+        number: 4,
+        group: "ILLIT",
+        short: "ILLIT",
+        song: "IYKYK",
+        biases: "Moka, Yunah, Wonhee",
+        badgeClass: "bg-emerald-400 text-slate-900",
+        dotColor: "bg-emerald-400",
+        barColor: "linear-gradient(90deg, #34d399, #f9a8d4)",
+        skyTop: [16, 120, 98],
+        skyBot: [167, 243, 208],
+        groundBase: "#047857",
+        groundTop: "#fbcfe8",
+        duration: 26,
+        speed: 440,
+        turbo: false,
+        vibe: "Menta & Pastel 🎀",
+        memoryIndex: 3
+      },
+      {
+        id: 4,
+        number: 5,
+        group: "A2O LITE",
+        short: "A2O LITE",
+        song: "NEON",
+        biases: "Vora, Aijing",
+        badgeClass: "bg-emerald-600 text-white",
+        dotColor: "bg-emerald-500",
+        barColor: "linear-gradient(90deg, #059669, #a3e635)",
+        skyTop: [6, 78, 59],
+        skyBot: [16, 185, 129],
+        groundBase: "#064e3b",
+        groundTop: "#a3e635",
+        duration: 27,
+        speed: 465,
+        turbo: true,
+        vibe: "Esmeralda Neón 💚",
+        memoryIndex: 4
+      },
+      {
+        id: 5,
+        number: 6,
+        group: "LE SSERAFIM",
+        short: "LE SSERAFIM",
+        song: "Smart",
+        biases: "Chaewon",
+        badgeClass: "bg-gradient-to-r from-rose-600 to-blue-600 text-white",
+        dotColor: "bg-rose-500",
+        barColor: "linear-gradient(90deg, #e11d48, #2563eb)",
+        skyTop: [136, 19, 55],
+        skyBot: [37, 99, 235],
+        groundBase: "#1e293b",
+        groundTop: "#f43f5e",
+        duration: 29,
+        speed: 500,
+        turbo: true,
+        vibe: "Pista Turbo Final 🏎️",
+        memoryIndex: 5
+      }
+    ];
+
+    // Catálogo de Bias por nivel con paleta chibi, accesorio SVG y perk encantador
+    const LEVEL_BIASES = {
+      0: [
+        { id: "leeknow", name: "Lee Know", emoji: "🐰", perk: "Salto suave", bodyLight: "#eef2ff", bodyMid: "#93c5fd", bodyDark: "#2563eb", foot: "#1e3a8a", cheek: "#fda4af", accessory: "bunny", hair: "#1e293b" },
+        { id: "hyunjin", name: "Hyunjin", emoji: "👑", perk: "Brillo extra", bodyLight: "#fef9c3", bodyMid: "#fde047", bodyDark: "#d97706", foot: "#92400e", cheek: "#fb7185", accessory: "crown", hair: "#312e81" },
+        { id: "seungmin", name: "Seungmin", emoji: "🐶", perk: "Imán de flores", bodyLight: "#e0f2fe", bodyMid: "#7dd3fc", bodyDark: "#0284c7", foot: "#0c4a6e", cheek: "#fda4af", accessory: "puppy", hair: "#334155" }
+      ],
+      1: [
+        { id: "soobin", name: "Soobin", emoji: "🐰", perk: "Salto nube", bodyLight: "#f0f9ff", bodyMid: "#bae6fd", bodyDark: "#38bdf8", foot: "#0284c7", cheek: "#f9a8d4", accessory: "bunny", hair: "#1e3a8a" },
+        { id: "yeonjun", name: "Yeonjun", emoji: "🦊", perk: "Turbo estelar", bodyLight: "#fff1f2", bodyMid: "#fda4af", bodyDark: "#f43f5e", foot: "#9f1239", cheek: "#fb7185", accessory: "fox", hair: "#881337" }
+      ],
+      2: [
+        { id: "jake", name: "Jake", emoji: "🐶", perk: "Imán de flores", bodyLight: "#ffe4e6", bodyMid: "#fb7185", bodyDark: "#be123c", foot: "#4c0519", cheek: "#fecdd3", accessory: "puppy", hair: "#451a03" },
+        { id: "sunoo", name: "Sunoo", emoji: "🍑", perk: "Brillo extra", bodyLight: "#fff1f2", bodyMid: "#f9a8d4", bodyDark: "#e11d48", foot: "#881337", cheek: "#fb7185", accessory: "heart", hair: "#be123c" }
+      ],
+      3: [
+        { id: "moka", name: "Moka", emoji: "☕", perk: "Salto suave", bodyLight: "#ecfdf5", bodyMid: "#6ee7b7", bodyDark: "#10b981", foot: "#047857", cheek: "#f9a8d4", accessory: "bow", hair: "#78350f" },
+        { id: "yunah", name: "Yunah", emoji: "✨", perk: "Brillo extra", bodyLight: "#f0fdf4", bodyMid: "#86efac", bodyDark: "#16a34a", foot: "#166534", cheek: "#fda4af", accessory: "star", hair: "#1e293b" },
+        { id: "wonhee", name: "Wonhee", emoji: "🌸", perk: "Imán de flores", bodyLight: "#fdf2f8", bodyMid: "#f9a8d4", bodyDark: "#ec4899", foot: "#9d174d", cheek: "#f472b6", accessory: "flower", hair: "#4c1d95" }
+      ],
+      4: [
+        { id: "vora", name: "Vora", emoji: "💚", perk: "Turbo neón", bodyLight: "#ecfdf5", bodyMid: "#a3e635", bodyDark: "#10b981", foot: "#065f46", cheek: "#fda4af", accessory: "star", hair: "#064e3b" },
+        { id: "aijing", name: "Aijing", emoji: "⭐", perk: "Brillo extra", bodyLight: "#f0fdfa", bodyMid: "#5eead4", bodyDark: "#0d9488", foot: "#115e59", cheek: "#f9a8d4", accessory: "crown", hair: "#134e4a" }
+      ],
+      5: [
+        { id: "chaewon", name: "Chaewon", emoji: "🐆", perk: "Turbo final", bodyLight: "#ffe4e6", bodyMid: "#fb7185", bodyDark: "#e11d48", foot: "#1d4ed8", cheek: "#fda4af", accessory: "bow", hair: "#1e293b" }
+      ]
+    };
+
+    /*************************************************************************
+     * 2. MOTOR DE MÚSICA PROCEDURAL (WEB AUDIO API) + MP3 OPCIONAL POR NIVEL
+     *************************************************************************/
+    let audioCtx = null;
+    let musicInterval = null;
+    let stepIndex = 0;
+    let isMuted = false;
+    const customAudioUrls = {}; // levelIdx -> objectURL
+    const customAudioNames = {}; // levelIdx -> filename
+    let activeCustomAudio = null;
+
+    const LEVEL_SOUNDTRACKS = [
+      // Level 1: Stray Kids — "Blind Spot" (coro energético con beat marcado)
+      {
+        bpm: 130,
+        wave: "square",
+        bassWave: "sawtooth",
+        vol: 0.045,
+        melody: [330, 392, 440, 0, 494, 440, 392, 330, 392, 440, 523, 0, 494, 440, 392, 0],
+        bass: [165, 165, 196, 196, 131, 131, 147, 147],
+        kickSteps: [0, 4, 8, 12, 14]
+      },
+      // Level 2: TXT — "Happily Ever After" (coro chispeante y alegre)
+      {
+        bpm: 128,
+        wave: "triangle",
+        bassWave: "sine",
+        vol: 0.072,
+        melody: [523, 659, 784, 784, 880, 784, 659, 523, 587, 740, 880, 880, 988, 880, 784, 659],
+        bass: [262, 262, 220, 220, 175, 175, 196, 196],
+        kickSteps: [0, 4, 8, 12]
+      },
+      // Level 3: ENHYPEN — "Moonstruck" (coro suave, nocturno y pegajoso)
+      {
+        bpm: 104,
+        wave: "sine",
+        bassWave: "triangle",
+        vol: 0.07,
+        melody: [440, 0, 523, 494, 440, 0, 392, 330, 349, 0, 440, 523, 494, 0, 440, 0],
+        bass: [110, 110, 131, 131, 147, 147, 123, 123],
+        kickSteps: [0, 6, 8, 14]
+      },
+      // Level 4: ILLIT — "IYKYK" (coro dulce y saltarín)
+      {
+        bpm: 122,
+        wave: "triangle",
+        bassWave: "sine",
+        vol: 0.072,
+        melody: [587, 659, 784, 0, 880, 784, 659, 587, 523, 659, 784, 880, 784, 659, 587, 0],
+        bass: [262, 294, 330, 294, 220, 247, 262, 196],
+        kickSteps: [0, 4, 8, 12]
+      },
+      // Level 5: A2O LITE — "NEON" (coro electro-pop brillante y rápido)
+      {
+        bpm: 134,
+        wave: "sawtooth",
+        bassWave: "square",
+        vol: 0.036,
+        melody: [392, 494, 587, 587, 659, 587, 494, 392, 440, 523, 659, 784, 659, 587, 494, 587],
+        bass: [196, 196, 165, 165, 220, 220, 147, 196],
+        kickSteps: [0, 4, 8, 12, 14]
+      },
+      // Level 6: LE SSERAFIM — "Smart" (coro con groove para la meta)
+      {
+        bpm: 114,
+        wave: "square",
+        bassWave: "triangle",
+        vol: 0.042,
+        melody: [494, 0, 587, 659, 659, 587, 494, 0, 440, 587, 659, 740, 659, 587, 494, 0],
+        bass: [247, 247, 196, 196, 220, 220, 185, 247],
+        kickSteps: [0, 3, 6, 8, 12]
+      }
+    ];
+
+    function ensureAudioContext() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) audioCtx = new AudioContextClass();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+    }
+
+    function playTone(freq, duration, type = "sine", volume = 0.05) {
+      if (!audioCtx || isMuted || !freq) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(volume, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    }
+
+    function startLevelMusic(levelIdx) {
+      stopMusic();
+      // If user attached a local MP3 for this level, play it first
+      if (customAudioUrls[levelIdx]) {
+        activeCustomAudio = new Audio(customAudioUrls[levelIdx]);
+        activeCustomAudio.loop = true;
+        activeCustomAudio.volume = 0.6;
+        activeCustomAudio.muted = isMuted;
+        activeCustomAudio.play().catch(() => {
+          activeCustomAudio = null;
+          startSynthMusic(levelIdx);
+        });
+        return;
+      }
+      startSynthMusic(levelIdx);
+    }
+
+    function startSynthMusic(levelIdx) {
+      ensureAudioContext();
+      const track = LEVEL_SOUNDTRACKS[levelIdx] || LEVEL_SOUNDTRACKS[0];
+      const stepMs = (60 / track.bpm / 2) * 1000;
+      stepIndex = 0;
+
+      musicInterval = setInterval(() => {
+        if (isMuted || gameState !== "playing") return;
+        const pos = stepIndex % track.melody.length;
+        const mNote = track.melody[pos];
+        const bNote = track.bass[Math.floor(stepIndex / 2) % track.bass.length];
+
+        // Melodía principal del coro
+        if (mNote > 0) {
+          playTone(mNote, stepMs / 1000 * 0.85, track.wave, track.vol);
+          // Armonía suave (quinta/octava) para darle cuerpo de coro
+          if (pos % 4 === 0) {
+            playTone(mNote * 1.25, stepMs / 1000 * 0.9, "sine", track.vol * 0.35);
+          }
+        }
+        // Bajo
+        if (stepIndex % 2 === 0 && bNote > 0) {
+          playTone(bNote, stepMs / 1000 * 1.6, track.bassWave, track.vol * 0.55);
+        }
+        // Beat/Kick suave en los tiempos del coro
+        if (track.kickSteps && track.kickSteps.includes(pos)) {
+          playKick();
+        }
+        stepIndex++;
+      }, stepMs);
+    }
+
+    function playKick() {
+      if (!audioCtx || isMuted) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(140, now);
+      osc.frequency.exponentialRampToValueAtTime(42, now + 0.09);
+      gain.gain.setValueAtTime(0.11, now);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.11);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.12);
+    }
+
+    function stopMusic() {
+      if (musicInterval) {
+        clearInterval(musicInterval);
+        musicInterval = null;
+      }
+      if (activeCustomAudio) {
+        activeCustomAudio.pause();
+        activeCustomAudio.currentTime = 0;
+        activeCustomAudio = null;
+      }
+    }
+
+    function playSfx(kind) {
+      if (isMuted || !audioCtx) return;
+      if (kind === "jump") playTone(480, 0.12, "sine", 0.07);
+      if (kind === "flower") {
+        playTone(659, 0.09, "triangle", 0.07);
+        setTimeout(() => playTone(880, 0.12, "triangle", 0.06), 50);
+      }
+      if (kind === "moment") {
+        playTone(523, 0.12, "sine", 0.08);
+        setTimeout(() => playTone(659, 0.12, "sine", 0.08), 80);
+        setTimeout(() => playTone(784, 0.22, "triangle", 0.08), 160);
+      }
+    }
+
+    /*************************************************************************
+     * 3. REFERENCIAS AL DOM Y CANVAS
+     *************************************************************************/
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+
+    const startScreen = document.getElementById("startScreen");
+    const biasSelectScreen = document.getElementById("biasSelectScreen");
+    const biasSelectBadge = document.getElementById("biasSelectBadge");
+    const biasSelectSong = document.getElementById("biasSelectSong");
+    const biasCardsGrid = document.getElementById("biasCardsGrid");
+    const biasBackBtn = document.getElementById("biasBackBtn");
+    const transitionScreen = document.getElementById("transitionScreen");
+    const victoryScreen = document.getElementById("victoryScreen");
+    const hud = document.getElementById("hud");
+    const jumpControls = document.getElementById("jumpControls");
+
+    const openAudioModalBtn = document.getElementById("openAudioModalBtn");
+    const audioModal = document.getElementById("audioModal");
+    const closeAudioModalBtn = document.getElementById("closeAudioModalBtn");
+    const doneAudioModalBtn = document.getElementById("doneAudioModalBtn");
+    const customAudioList = document.getElementById("customAudioList");
+
+    const startBtn = document.getElementById("startBtn");
+    const levelSelectGrid = document.getElementById("levelSelectGrid");
+    const jumpBtn = document.getElementById("jumpBtn");
+    const muteBtn = document.getElementById("muteBtn");
+    const menuBtn = document.getElementById("menuBtn");
+
+    const transTitle = document.getElementById("transTitle");
+    const transNextLabel = document.getElementById("transNextLabel");
+    const transNextSong = document.getElementById("transNextSong");
+    const transBiasPlayed = document.getElementById("transBiasPlayed");
+    const transBiasPill = document.getElementById("transBiasPill");
+    const transMomentPreview = document.getElementById("transMomentPreview");
+    const nextLevelBtn = document.getElementById("nextLevelBtn");
+    const transMenuBtn = document.getElementById("transMenuBtn");
+
+    const openLetterBtn = document.getElementById("openLetterBtn");
+    const sealedPrompt = document.getElementById("sealedPrompt");
+    const letterContent = document.getElementById("letterContent");
+    const letterText = document.getElementById("letterText");
+    const replayBtn = document.getElementById("replayBtn");
+
+    const zoneDot = document.getElementById("zoneDot");
+    const zoneLabel = document.getElementById("zoneLabel");
+    const nowPlayingPill = document.getElementById("nowPlayingPill");
+    const nowPlayingText = document.getElementById("nowPlayingText");
+    const eqBars = document.getElementById("eqBars");
+    const biasBadge = document.getElementById("biasBadge");
+    const hudBiasEmoji = document.getElementById("hudBiasEmoji");
+    const hudBiasName = document.getElementById("hudBiasName");
+    const progressPct = document.getElementById("progressPct");
+    const progressBar = document.getElementById("progressBar");
+    const dahliaCountEl = document.getElementById("dahliaCount");
+    const lilyCountEl = document.getElementById("lilyCount");
+    const momentCountEl = document.getElementById("momentCount");
+    const comboPill = document.getElementById("comboPill");
+    const heartsContainer = document.getElementById("heartsContainer");
+    const checkpointLayer = document.getElementById("checkpointLayer");
+    const toastLayer = document.getElementById("toastLayer");
+
+    const finalDahlias = document.getElementById("finalDahlias");
+    const finalLilies = document.getElementById("finalLilies");
+    const finalLevels = document.getElementById("finalLevels");
+    const unlockedMomentsGrid = document.getElementById("unlockedMomentsGrid");
+    const momentsCounterLabel = document.getElementById("momentsCounterLabel");
+    const biasRecapGrid = document.getElementById("biasRecapGrid");
+    const biasRecapCount = document.getElementById("biasRecapCount");
+
+    letterText.textContent = FINAL_LETTER_MESSAGE;
+
+    /*************************************************************************
+     * 4. ESTADO DEL JUEGO
+     *************************************************************************/
+    let width = 0;
+    let height = 0;
+    let groundY = 0;
+
+    let gameState = "start"; // "start" | "playing" | "transition" | "victory"
+    let lastTime = 0;
+    let elapsed = 0;
+    let levelElapsed = 0;
+    let progress = 0;
+    let currentLevelIndex = 0;
+    let pendingLevelIndex = 0;
+    let currentBias = LEVEL_BIASES[0][0];
+    let biasesPlayed = {}; // levelIndex -> bias object
+
+    // Progreso global acumulado
+    let totalDahlias = 0;
+    let totalLilies = 0;
+    let completedLevels = new Set();
+    let unlockedMemories = new Set();
+    let levelMomentShown = false;
+
+    // Velocidad y efectos
+    let speedMultiplier = 1;
+    let slowTimer = 0;
+    let hitInvuln = 0;
+    let hearts = 3;
+    let heartRegenTimer = 0;
+    let combo = 0;
+    let feverTimer = 0;
+    const player = {
+      x: 150,
+      y: 0,
+      vy: 0,
+      radius: 25,
+      jumpsLeft: 2,
+      squash: 1,
+      runPhase: 0
+    };
+
+    let collectibles = [];
+    let obstacles = [];
+    let particles = [];
+    let starsBg = [];
+    let cloudsBg = [];
+    let flowersBg = [];
+    let spawnTimerCollectible = 0.5;
+    let spawnTimerObstacle = 1.6;
+    let confettiTimer = 0;
+    let victoryParticles = [];
+
+    /*************************************************************************
+     * 5. INICIALIZACIÓN DE SELECTOR DE NIVELES
+     *************************************************************************/
+    function buildLevelSelect() {
+      levelSelectGrid.innerHTML = "";
+      LEVELS.forEach((lvl) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `btn-bubble rounded-2xl p-2 text-left border-2 border-white shadow flex flex-col gap-0.5 ${lvl.badgeClass}`;
+        btn.innerHTML = `
+          <div class="text-[10px] font-bold opacity-85">Nivel ${lvl.number}</div>
+          <div class="text-xs sm:text-sm font-display font-bold leading-tight">${lvl.short}</div>
+          <div class="text-[9px] font-semibold opacity-95 truncate">♪ ${lvl.song}</div>
+        `;
+        btn.addEventListener("click", () => openBiasSelector(lvl.id));
+        levelSelectGrid.appendChild(btn);
+      });
+    }
+    buildLevelSelect();
+
+    function buildCustomAudioList() {
+      customAudioList.innerHTML = "";
+      LEVELS.forEach((lvl) => {
+        const row = document.createElement("div");
+        row.className = "flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-2xl p-2.5";
+
+        const info = document.createElement("div");
+        info.className = "min-w-0 flex-1";
+        info.innerHTML = `
+          <div class="text-xs font-bold text-slate-800 truncate">N${lvl.number} · ${lvl.short} — ${lvl.song}</div>
+          <div class="text-[10px] font-semibold text-slate-500 truncate">${customAudioNames[lvl.id] ? "✅ " + customAudioNames[lvl.id] : "Sintetizador chiptune integrado"}</div>
+        `;
+
+        const label = document.createElement("label");
+        label.className = "shrink-0 cursor-pointer bg-white hover:bg-blue-50 border border-blue-200 text-blue-700 text-[11px] font-bold px-2.5 py-1 rounded-full transition";
+        label.textContent = customAudioNames[lvl.id] ? "Cambiar" : "Subir MP3";
+
+        const input = document.createElement("input");
+        input.type = "file";
+        input.accept = "audio/*";
+        input.className = "hidden";
+        input.addEventListener("change", (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          if (customAudioUrls[lvl.id]) URL.revokeObjectURL(customAudioUrls[lvl.id]);
+          customAudioUrls[lvl.id] = URL.createObjectURL(file);
+          customAudioNames[lvl.id] = file.name;
+          buildCustomAudioList();
+        });
+
+        label.appendChild(input);
+        row.appendChild(info);
+        row.appendChild(label);
+        customAudioList.appendChild(row);
+      });
+    }
+    buildCustomAudioList();
+
+    // Genera el avatar SVG chibi estilo Kirby para cada tarjeta de bias
+    function getBiasAvatarSVG(b) {
+      let backAccessory = "";
+      let frontAccessory = "";
+
+      if (b.accessory === "bunny") {
+        backAccessory = `
+          <ellipse cx="22" cy="14" rx="5.5" ry="12" transform="rotate(-10 22 14)" fill="${b.bodyLight}" stroke="${b.bodyDark}" stroke-width="2.2"/>
+          <ellipse cx="42" cy="14" rx="5.5" ry="12" transform="rotate(10 42 14)" fill="${b.bodyLight}" stroke="${b.bodyDark}" stroke-width="2.2"/>
+        `;
+      } else if (b.accessory === "fox") {
+        backAccessory = `
+          <polygon points="16,24 12,6 28,16" fill="${b.bodyDark}" stroke="${b.bodyDark}" stroke-width="1.5" stroke-linejoin="round"/>
+          <polygon points="48,24 52,6 36,16" fill="${b.bodyDark}" stroke="${b.bodyDark}" stroke-width="1.5" stroke-linejoin="round"/>
+        `;
+      } else if (b.accessory === "puppy") {
+        backAccessory = `
+          <ellipse cx="11" cy="30" rx="6.5" ry="12" transform="rotate(-20 11 30)" fill="${b.hair}"/>
+          <ellipse cx="53" cy="30" rx="6.5" ry="12" transform="rotate(20 53 30)" fill="${b.hair}"/>
+        `;
+      }
+
+      if (b.accessory === "crown") {
+        frontAccessory = `
+          <polygon points="21,17 22,5 28,11 32,4 36,11 42,5 43,17" fill="#fde047" stroke="#ca8a04" stroke-width="2" stroke-linejoin="round"/>
+        `;
+      } else if (b.accessory === "bow") {
+        frontAccessory = `
+          <polygon points="32,16 20,9 20,23" fill="#ff5d8f"/>
+          <polygon points="32,16 44,9 44,23" fill="#ff5d8f"/>
+          <circle cx="32" cy="16" r="3.5" fill="#ffffff"/>
+        `;
+      } else if (b.accessory === "star") {
+        frontAccessory = `<text x="32" y="15" font-size="14" text-anchor="middle">⭐</text>`;
+      } else if (b.accessory === "flower") {
+        frontAccessory = `<text x="32" y="15" font-size="14" text-anchor="middle">🌸</text>`;
+      } else if (b.accessory === "heart") {
+        frontAccessory = `<text x="32" y="15" font-size="14" text-anchor="middle">💖</text>`;
+      }
+
+      return `
+        <svg viewBox="0 0 64 64" class="w-16 h-16 drop-shadow-sm" aria-label="${b.name}">
+          ${backAccessory}
+          <ellipse cx="23" cy="52" rx="8" ry="5" fill="${b.foot}"/>
+          <ellipse cx="41" cy="52" rx="8" ry="5" fill="${b.foot}"/>
+          <circle cx="32" cy="34" r="20" fill="${b.bodyMid}" stroke="${b.bodyDark}" stroke-width="2.5"/>
+          <ellipse cx="25" cy="24" rx="7" ry="4" fill="${b.bodyLight}" opacity="0.75"/>
+          <ellipse cx="25" cy="31" rx="3" ry="5.5" fill="#1e293b"/>
+          <ellipse cx="39" cy="31" rx="3" ry="5.5" fill="#1e293b"/>
+          <ellipse cx="25" cy="29" rx="1.3" ry="2.2" fill="#ffffff"/>
+          <ellipse cx="39" cy="29" rx="1.3" ry="2.2" fill="#ffffff"/>
+          <ellipse cx="19" cy="37" rx="4.5" ry="2.4" fill="${b.cheek}" opacity="0.8"/>
+          <ellipse cx="45" cy="37" rx="4.5" ry="2.4" fill="${b.cheek}" opacity="0.8"/>
+          <path d="M28.5 38 Q32 42 35.5 38" fill="none" stroke="#1e293b" stroke-width="2" stroke-linecap="round"/>
+          ${frontAccessory}
+        </svg>
+      `;
+    }
+
+    function openBiasSelector(lvlIndex) {
+      pendingLevelIndex = lvlIndex;
+      const lvl = LEVELS[lvlIndex];
+      const list = LEVEL_BIASES[lvlIndex] || LEVEL_BIASES[0];
+
+      startScreen.classList.add("hidden");
+      transitionScreen.classList.add("hidden");
+      victoryScreen.classList.add("hidden");
+      hud.classList.add("hidden");
+      jumpControls.classList.add("hidden");
+      biasSelectScreen.classList.remove("hidden");
+
+      biasSelectBadge.textContent = `Nivel ${lvl.number} · ${lvl.group}`;
+      biasSelectBadge.className = `inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold mb-2 ${lvl.badgeClass}`;
+      biasSelectSong.textContent = `♪ ${lvl.song}`;
+      biasCardsGrid.className =
+        list.length === 1
+          ? "grid grid-cols-1 max-w-[240px] mx-auto gap-3 mb-5"
+          : list.length === 2
+          ? "grid grid-cols-2 max-w-[420px] mx-auto gap-3 mb-5"
+          : "grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5";
+
+      biasCardsGrid.innerHTML = "";
+      list.forEach((bias) => {
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "btn-bubble bg-white hover:bg-pink-50 border-3 border-slate-200 hover:border-pink-400 rounded-3xl p-4 flex flex-col items-center gap-1.5 transition cursor-pointer";
+        card.style.borderColor = bias.bodyDark;
+        card.innerHTML = `
+          <div class="w-20 h-20 rounded-full flex items-center justify-center shadow-inner" style="background:${bias.bodyLight}">
+            ${getBiasAvatarSVG(bias)}
+          </div>
+          <div class="font-display text-base sm:text-lg font-bold text-slate-800">${bias.name} ${bias.emoji}</div>
+          <div class="text-[11px] font-bold px-2.5 py-0.5 rounded-full text-slate-700" style="background:${bias.bodyLight}">${bias.perk}</div>
+        `;
+        card.addEventListener("click", () => {
+          currentBias = bias;
+          biasesPlayed[lvlIndex] = bias;
+          biasSelectScreen.classList.add("hidden");
+          startLevel(lvlIndex);
+        });
+        biasCardsGrid.appendChild(card);
+      });
+    }
+    buildLevelSelect();
+
+    /*************************************************************************
+     * 6. AJUSTE RESPONSIVO DEL CANVAS
+     *************************************************************************/
+    function resizeCanvas() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+      groundY = Math.round(height * 0.76);
+      player.x = Math.max(76, Math.min(width * 0.22, 220));
+      if (player.y === 0 || player.y > groundY - player.radius) {
+        player.y = groundY - player.radius;
+      }
+      initBackgroundDecor();
+    }
+
+    function initBackgroundDecor() {
+      starsBg = Array.from({ length: 58 }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * (groundY * 0.85),
+        r: Math.random() * 2.2 + 0.8,
+        twinkle: Math.random() * Math.PI * 2,
+        speed: Math.random() * 18 + 8
+      }));
+
+      cloudsBg = Array.from({ length: 6 }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * (groundY * 0.44) + 40,
+        scale: Math.random() * 0.55 + 0.7,
+        speed: Math.random() * 22 + 14
+      }));
+
+      flowersBg = Array.from({ length: 18 }, () => ({
+        x: Math.random() * width,
+        offsetY: Math.random() * 24 + 8,
+        type: Math.random() > 0.5 ? "dahlia" : "lily",
+        size: Math.random() * 6 + 9
+      }));
+    }
+
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    /*************************************************************************
+     * 7. CONTROL DE NIVELES Y NAVEGACIÓN
+     *************************************************************************/
+    function startLevel(lvlIndex) {
+      currentLevelIndex = lvlIndex;
+      const lvl = LEVELS[currentLevelIndex];
+      if (!biasesPlayed[currentLevelIndex]) {
+        currentBias = (LEVEL_BIASES[currentLevelIndex] || LEVEL_BIASES[0])[0];
+        biasesPlayed[currentLevelIndex] = currentBias;
+      } else {
+        currentBias = biasesPlayed[currentLevelIndex];
+      }
+      levelElapsed = 0;
+      progress = 0;
+      levelMomentShown = false;
+
+      hearts = 3;
+      heartRegenTimer = 0;
+      slowTimer = 0;
+      hitInvuln = 0;
+      speedMultiplier = 1;
+      combo = 0;
+      feverTimer = 0;
+      player.vy = 0;
+      player.jumpsLeft = 2;
+      player.squash = 1;
+
+      collectibles = [];
+      obstacles = [];
+      particles = [];
+      spawnTimerCollectible = 0.4;
+      spawnTimerObstacle = 1.6;
+      confettiTimer = 0;
+
+      checkpointLayer.innerHTML = "";
+      toastLayer.innerHTML = "";
+
+      gameState = "playing";
+      startScreen.classList.add("hidden");
+      biasSelectScreen.classList.add("hidden");
+      transitionScreen.classList.add("hidden");
+      victoryScreen.classList.add("hidden");
+      hud.classList.remove("hidden");
+      jumpControls.classList.remove("hidden");
+
+      updateHUD();
+      renderHearts();
+      showCheckpoint(`🎵 Nivel ${lvl.number}: ${lvl.group} con ${currentBias.name} ${currentBias.emoji}`, lvl.dotColor);
+      startLevelMusic(currentLevelIndex);
+      lastTime = performance.now();
+    }
+
+    function returnToMenu() {
+      stopMusic();
+      gameState = "start";
+      hud.classList.add("hidden");
+      jumpControls.classList.add("hidden");
+      biasSelectScreen.classList.add("hidden");
+      transitionScreen.classList.add("hidden");
+      victoryScreen.classList.add("hidden");
+      startScreen.classList.remove("hidden");
+    }
+
+    function completeCurrentLevel() {
+      stopMusic();
+      completedLevels.add(currentLevelIndex);
+
+      // Asegurar que el momento principal del nivel quede guardado
+      const lvl = LEVELS[currentLevelIndex];
+      const lvlMemory = MEMORIES[lvl.memoryIndex];
+      if (lvlMemory && !unlockedMemories.has(lvlMemory.id)) {
+        unlockedMemories.add(lvlMemory.id);
+      }
+
+      if (currentLevelIndex < LEVELS.length - 1) {
+        const nextLvl = LEVELS[currentLevelIndex + 1];
+        gameState = "transition";
+        hud.classList.add("hidden");
+        jumpControls.classList.add("hidden");
+
+        transTitle.textContent = `Nivel ${lvl.number} · ${lvl.group} completado`;
+        transNextLabel.textContent = `Siguiente: Nivel ${nextLvl.number} · ${nextLvl.group}`;
+        transNextSong.textContent = `♪ ${nextLvl.song}`;
+        transBiasPlayed.textContent = `Jugaste con: ${currentBias.name} ${currentBias.emoji}`;
+        transBiasPill.textContent = `${nextLvl.short} · ${nextLvl.biases}`;
+
+        if (lvlMemory) {
+          transMomentPreview.classList.remove("hidden");
+          transMomentPreview.innerHTML = `<strong>${lvlMemory.emoji} Momento desbloqueado (${lvlMemory.title}):</strong><br>“${lvlMemory.text}”`;
+        } else {
+          transMomentPreview.classList.add("hidden");
+        }
+
+        transitionScreen.classList.remove("hidden");
+        spawnHeartExplosion(width / 2, height * 0.4, 20);
+      } else {
+        triggerVictory();
+      }
+    }
+
+    function triggerVictory() {
+      stopMusic();
+      gameState = "victory";
+      hud.classList.add("hidden");
+      jumpControls.classList.add("hidden");
+      transitionScreen.classList.add("hidden");
+      victoryScreen.classList.remove("hidden");
+
+      sealedPrompt.classList.remove("hidden");
+      letterContent.classList.add("hidden");
+
+      finalDahlias.textContent = totalDahlias;
+      finalLilies.textContent = totalLilies;
+      finalLevels.textContent = `${completedLevels.size}/${LEVELS.length}`;
+
+      unlockedMomentsGrid.innerHTML = "";
+      momentsCounterLabel.textContent = `${unlockedMemories.size} / ${MEMORIES.length}`;
+      MEMORIES.forEach((m) => {
+        const isUnlocked = unlockedMemories.has(m.id);
+        const card = document.createElement("div");
+        card.className = `rounded-xl p-3 border-2 text-left transition ${isUnlocked ? "bg-white border-pink-200 shadow-sm" : "bg-slate-100 border-slate-200 opacity-60"}`;
+        card.innerHTML = `
+          <div class="flex items-center gap-1.5 mb-1">
+            <span class="text-base">${isUnlocked ? m.emoji : "🔒"}</span>
+            <span class="text-xs font-display font-bold text-slate-800">${m.title}</span>
+            <span class="ml-auto text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-500">${m.kind}</span>
+          </div>
+          <p class="text-[11px] font-semibold text-slate-600 leading-snug">
+            ${isUnlocked ? `“${m.text}”` : "Sigue jugando para desbloquear este momento."}
+          </p>
+        `;
+        unlockedMomentsGrid.appendChild(card);
+      });
+
+      // Resumen de bias elegidos durante el viaje
+      biasRecapGrid.innerHTML = "";
+      const playedEntries = Object.entries(biasesPlayed);
+      biasRecapCount.textContent = `${playedEntries.length} / ${LEVELS.length}`;
+      playedEntries.forEach(([lvlIdx, b]) => {
+        const lvl = LEVELS[Number(lvlIdx)];
+        const pill = document.createElement("div");
+        pill.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full border-2 text-xs font-bold text-slate-700 bg-white shadow-sm";
+        pill.style.borderColor = b.bodyDark;
+        pill.innerHTML = `<span>${b.emoji}</span><span>${b.name}</span><span class="text-[10px] text-slate-400">(${lvl ? lvl.short : ""})</span>`;
+        biasRecapGrid.appendChild(pill);
+      });
+
+      spawnHeartExplosion(width / 2, height * 0.35, 32);
+    }
+
+    function jump() {
+      if (gameState !== "playing") return;
+      ensureAudioContext();
+      if (player.jumpsLeft > 0) {
+        const isDouble = player.jumpsLeft === 1;
+        player.vy = isDouble ? -555 : -605;
+        player.jumpsLeft--;
+        player.squash = 1.28;
+        playSfx("jump");
+        spawnBurst(player.x, player.y + player.radius * 0.6, isDouble ? "#fde047" : "#ffffff", isDouble ? 10 : 6);
+      }
+    }
+
+    // Event Listeners
+    startBtn.addEventListener("click", () => {
+      totalDahlias = 0;
+      totalLilies = 0;
+      completedLevels.clear();
+      unlockedMemories.clear();
+      biasesPlayed = {};
+      openBiasSelector(0);
+    });
+
+    biasBackBtn.addEventListener("click", returnToMenu);
+    nextLevelBtn.addEventListener("click", () => openBiasSelector(currentLevelIndex + 1));
+    transMenuBtn.addEventListener("click", returnToMenu);
+    menuBtn.addEventListener("click", returnToMenu);
+    replayBtn.addEventListener("click", returnToMenu);
+
+    openAudioModalBtn.addEventListener("click", () => {
+      buildCustomAudioList();
+      audioModal.classList.remove("hidden");
+    });
+    closeAudioModalBtn.addEventListener("click", () => audioModal.classList.add("hidden"));
+    doneAudioModalBtn.addEventListener("click", () => audioModal.classList.add("hidden"));
+
+    muteBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      isMuted = !isMuted;
+      muteBtn.textContent = isMuted ? "🔇" : "🔊";
+      if (activeCustomAudio) activeCustomAudio.muted = isMuted;
+      if (eqBars) eqBars.classList.toggle("eq-paused", isMuted);
+    });
+
+    jumpBtn.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      jump();
+    });
+
+    canvas.addEventListener("pointerdown", (e) => {
+      if (gameState === "playing") {
+        e.preventDefault();
+        jump();
+      }
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW") {
+        if (gameState === "playing") {
+          e.preventDefault();
+          jump();
+        }
+      }
+    });
+
+    function openLetter() {
+      sealedPrompt.classList.add("hidden");
+      letterContent.classList.remove("hidden");
+      spawnHeartExplosion(window.innerWidth / 2, window.innerHeight / 2, 24);
+    }
+    openLetterBtn.addEventListener("click", openLetter);
+    sealedPrompt.addEventListener("click", openLetter);
+
+    /*************************************************************************
+     * 8. UI HELPERS (HUD, TOASTS DE MOMENTOS, EXPLOSIONES)
+     *************************************************************************/
+    function updateHUD() {
+      const lvl = LEVELS[currentLevelIndex];
+      const pct = Math.min(100, Math.round(progress * 100));
+      progressPct.textContent = `${pct}%`;
+      progressBar.style.width = `${pct}%`;
+      progressBar.style.background = lvl.barColor;
+      zoneLabel.textContent = `Nivel ${lvl.number} · ${lvl.group}`;
+      zoneDot.className = `w-3.5 h-3.5 rounded-full shadow-inner shrink-0 ${lvl.dotColor}`;
+      if (nowPlayingText) nowPlayingText.textContent = `♪ ${lvl.song} — ${lvl.short}`;
+      if (eqBars) eqBars.classList.toggle("eq-paused", isMuted);
+      hudBiasEmoji.textContent = currentBias.emoji;
+      hudBiasName.textContent = `${lvl.short} · ${currentBias.name}`;
+
+      dahliaCountEl.textContent = totalDahlias;
+      lilyCountEl.textContent = totalLilies;
+      momentCountEl.textContent = `${unlockedMemories.size}/${MEMORIES.length}`;
+      if (comboPill) {
+        if (combo >= 2 || feverTimer > 0) {
+          comboPill.classList.remove("hidden");
+          comboPill.textContent = feverTimer > 0 ? "⚡ TURBO!" : `x${combo}`;
+        } else {
+          comboPill.classList.add("hidden");
+        }
+      }
+    }
+
+    function renderHearts() {
+      if (!heartsContainer) return;
+      heartsContainer.innerHTML = "";
+      for (let i = 0; i < 3; i++) {
+        const span = document.createElement("span");
+        span.className = "text-sm sm:text-base transition-transform duration-200";
+        span.textContent = i < hearts ? "💖" : "🤍";
+        heartsContainer.appendChild(span);
+      }
+    }
+
+    function showCheckpoint(text, dotClass = "bg-blue-600") {
+      const div = document.createElement("div");
+      div.className = `checkpoint-banner px-4 py-1.5 rounded-full border-2 border-white text-white font-display text-xs sm:text-sm font-bold shadow-xl backdrop-blur-sm ${dotClass}`;
+      div.textContent = text;
+      checkpointLayer.innerHTML = "";
+      checkpointLayer.appendChild(div);
+      setTimeout(() => div.remove(), 3500);
+    }
+
+    function unlockMemoryMoment(preferLevelMemory = true) {
+      const lvl = LEVELS[currentLevelIndex];
+      let memory = null;
+
+      if (preferLevelMemory && !levelMomentShown) {
+        memory = MEMORIES[lvl.memoryIndex];
+        levelMomentShown = true;
+      } else {
+        const locked = MEMORIES.filter((m) => !unlockedMemories.has(m.id));
+        memory = locked.length > 0 ? locked[0] : MEMORIES[lvl.memoryIndex];
+      }
+
+      if (!memory) return;
+      unlockedMemories.add(memory.id);
+      playSfx("moment");
+
+      const toast = document.createElement("div");
+      toast.className = "moment-toast bg-white/96 border-2 rounded-2xl px-3.5 py-2.5 shadow-2xl flex items-start gap-2.5 max-w-[300px] sm:max-w-[330px]";
+      toast.style.borderColor = memory.color;
+      toast.innerHTML = `
+        <div class="w-9 h-9 rounded-xl flex items-center justify-center text-lg shrink-0 text-white shadow" style="background:${memory.color}">
+          ${memory.emoji}
+        </div>
+        <div class="leading-snug text-left">
+          <div class="text-[10px] font-bold uppercase tracking-wider" style="color:${memory.color}">${memory.kind} · ${memory.title}</div>
+          <div class="text-[11px] sm:text-xs font-semibold text-slate-700 mt-0.5">“${memory.text}”</div>
+        </div>
+      `;
+      toastLayer.innerHTML = "";
+      toastLayer.appendChild(toast);
+      setTimeout(() => toast.remove(), 4700);
+    }
+
+    function spawnHeartExplosion(cx, cy, count = 26) {
+      const emojis = ["💖", "💕", "🌺", "🌸", "✨", "💙", "💚", "❤️"];
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement("div");
+        el.className = "burst-heart";
+        el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+        const dist = 70 + Math.random() * 190;
+        el.style.left = `${cx}px`;
+        el.style.top = `${cy}px`;
+        el.style.setProperty("--tx", `${Math.cos(angle) * dist}px`);
+        el.style.setProperty("--ty", `${Math.sin(angle) * dist - 40}px`);
+        el.style.setProperty("--rot", `${(Math.random() - 0.5) * 180}deg`);
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 1400);
+      }
+    }
+
+    /*************************************************************************
+     * 9. PARTÍCULAS Y COLORES
+     *************************************************************************/
+    function spawnBurst(x, y, color, count = 8) {
+      for (let i = 0; i < count; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const s = Math.random() * 140 + 40;
+        particles.push({
+          x,
+          y,
+          vx: Math.cos(a) * s,
+          vy: Math.sin(a) * s - 40,
+          r: Math.random() * 4 + 2.5,
+          life: 0.55 + Math.random() * 0.25,
+          maxLife: 0.8,
+          color
+        });
+      }
+    }
+
+    function lerp(a, b, t) {
+      return a + (b - a) * Math.max(0, Math.min(1, t));
+    }
+
+    function rgb(arr) {
+      return `rgb(${arr[0]},${arr[1]},${arr[2]})`;
+    }
+
+    /*************************************************************************
+     * 10. LOOP PRINCIPAL
+     *************************************************************************/
+    function update(dt) {
+      elapsed += dt;
+
+      starsBg.forEach((s) => {
+        s.twinkle += dt * 3;
+        if (gameState === "playing") {
+          s.x -= s.speed * dt;
+          if (s.x < -10) s.x = width + 10;
+        }
+      });
+
+      cloudsBg.forEach((c) => {
+        c.x -= c.speed * (gameState === "playing" ? 1.5 : 0.4) * dt;
+        if (c.x < -120) c.x = width + 120;
+      });
+
+      if (gameState === "victory") {
+        if (Math.random() < 0.16) {
+          const colors = ["#3b82f6", "#10b981", "#f43f5e", "#fde047", "#f9a8d4"];
+          victoryParticles.push({
+            x: Math.random() * width,
+            y: -15,
+            vx: (Math.random() - 0.5) * 60,
+            vy: Math.random() * 120 + 90,
+            r: Math.random() * 5 + 4,
+            rot: Math.random() * Math.PI * 2,
+            vrot: (Math.random() - 0.5) * 6,
+            color: colors[Math.floor(Math.random() * colors.length)]
+          });
+        }
+        victoryParticles.forEach((p) => {
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.rot += p.vrot * dt;
+        });
+        victoryParticles = victoryParticles.filter((p) => p.y < height + 30);
+        return;
+      }
+
+      if (gameState !== "playing") return;
+
+      const lvl = LEVELS[currentLevelIndex];
+      levelElapsed += dt;
+      progress = Math.min(1, levelElapsed / lvl.duration);
+
+      if (progress >= 1) {
+        completeCurrentLevel();
+        return;
+      }
+
+      if (slowTimer > 0) {
+        slowTimer -= dt;
+        speedMultiplier = 0.72;
+      } else if (feverTimer > 0) {
+        feverTimer -= dt;
+        speedMultiplier = 1.28;
+      } else {
+        speedMultiplier = lerp(speedMultiplier, 1, dt * 3);
+      }
+      const ramp = 1 + progress * 0.18;
+      const speed = lvl.speed * speedMultiplier * ramp;
+
+      if (hitInvuln > 0) hitInvuln -= dt;
+      player.runPhase += dt * (11 + (speed / 200));
+      player.squash = lerp(player.squash, 1, dt * 10);
+
+      if (hearts < 3) {
+        heartRegenTimer += dt;
+        if (heartRegenTimer >= 7) {
+          hearts++;
+          heartRegenTimer = 0;
+          renderHearts();
+          spawnBurst(player.x, player.y, "#ff758f", 10);
+        }
+      }
+
+      // Física suave tipo Kirby
+      const gravity = 1480;
+      player.vy += gravity * dt;
+      player.y += player.vy * dt;
+      if (player.y >= groundY - player.radius) {
+        if (player.vy > 180) player.squash = 0.78;
+        player.y = groundY - player.radius;
+        player.vy = 0;
+        player.jumpsLeft = 2;
+      }
+
+      // Mover flores decorativas del fondo
+      flowersBg.forEach((f) => {
+        f.x -= speed * 0.65 * dt;
+        if (f.x < -30) f.x = width + 30;
+      });
+
+      // Generar dalias, lirios y momentos de K-dramas/libros
+      spawnTimerCollectible -= dt;
+      if (spawnTimerCollectible <= 0 && progress < 0.96) {
+        spawnTimerCollectible = 0.75 + Math.random() * 0.75;
+        const rType = Math.random();
+        const type = rType < 0.16 ? "memory" : rType < 0.58 ? "dahlia" : "lily";
+        const baseY = groundY - 40 - Math.random() * 115;
+        collectibles.push({
+          x: width + 40,
+          y: baseY,
+          baseY,
+          bob: Math.random() * Math.PI * 2,
+          radius: type === "memory" ? 20 : 17,
+          type
+        });
+      }
+
+      // Obstáculos más dinámicos y variados (tierra y aire)
+      spawnTimerObstacle -= dt;
+      if (spawnTimerObstacle <= 0 && progress < 0.94) {
+        const baseGap = Math.max(0.95, (lvl.turbo ? 1.35 : 1.65) - currentLevelIndex * 0.08);
+        spawnTimerObstacle = baseGap + Math.random() * 0.85;
+        const rObs = Math.random();
+        if (rObs < 0.32 && currentLevelIndex >= 1) {
+          // Obstáculo aéreo que obliga a calcular el salto
+          const airY = groundY - (Math.random() < 0.5 ? 78 : 118);
+          obstacles.push({
+            x: width + 60,
+            y: airY,
+            baseY: airY,
+            bob: Math.random() * Math.PI * 2,
+            w: 38,
+            h: 30,
+            type: "drone",
+            hit: false
+          });
+        } else {
+          obstacles.push({
+            x: width + 60,
+            y: groundY - 22,
+            w: 42,
+            h: 32,
+            type: Math.random() > 0.45 ? "cloud" : "barrier",
+            hit: false
+          });
+          // En niveles avanzados, ocasionalmente aparece una barrera doble
+          if (rObs > 0.8 && currentLevelIndex >= 2) {
+            obstacles.push({
+              x: width + 115,
+              y: groundY - 22,
+              w: 42,
+              h: 32,
+              type: "barrier",
+              hit: false
+            });
+          }
+        }
+      }
+
+      for (let i = collectibles.length - 1; i >= 0; i--) {
+        const c = collectibles[i];
+        c.x -= speed * dt;
+        c.bob += dt * 4;
+        c.y = c.baseY + Math.sin(c.bob) * 6;
+
+        // Efecto imán cuando Turbo Estrella está activo
+        const dx = c.x - player.x;
+        const dy = c.y - player.y;
+        const dist = Math.hypot(dx, dy);
+        if (feverTimer > 0 && dist < 170) {
+          c.x -= dx * dt * 7;
+          c.y -= dy * dt * 7;
+        }
+
+        if (dist < player.radius + c.radius + 9) {
+          combo++;
+          if (combo > 0 && combo % 5 === 0) {
+            feverTimer = 4.0;
+            showCheckpoint("⚡ ¡TURBO ESTRELLA!", "bg-amber-500");
+            spawnBurst(player.x, player.y, "#fde047", 18);
+          }
+          if (c.type === "dahlia") {
+            totalDahlias++;
+            playSfx("flower");
+            spawnBurst(c.x, c.y, "#fb7185", 9);
+          } else if (c.type === "lily") {
+            totalLilies++;
+            playSfx("flower");
+            spawnBurst(c.x, c.y, "#a7f3d0", 9);
+          } else {
+            unlockMemoryMoment(true);
+            spawnBurst(c.x, c.y, "#fde047", 14);
+          }
+          collectibles.splice(i, 1);
+          continue;
+        }
+        if (c.x < -50) collectibles.splice(i, 1);
+      }
+
+      for (let i = obstacles.length - 1; i >= 0; i--) {
+        const o = obstacles[i];
+        o.x -= speed * dt;
+        if (o.type === "drone") {
+          o.bob += dt * 5;
+          o.y = o.baseY + Math.sin(o.bob) * 14;
+        }
+        if (!o.hit && hitInvuln <= 0) {
+          const dx = o.x - player.x;
+          const dy = o.y - player.y;
+          if (Math.abs(dx) < player.radius + o.w * 0.34 && Math.abs(dy) < player.radius + o.h * 0.34) {
+            o.hit = true;
+            combo = 0;
+            feverTimer = 0;
+            hitInvuln = 1.05;
+            slowTimer = 0.7;
+            player.vy = -250;
+            spawnBurst(o.x, o.y, "#cbd5e1", 9);
+            if (hearts > 1) {
+              hearts--;
+              heartRegenTimer = 0;
+              renderHearts();
+            }
+          }
+        }
+        if (o.x < -80) obstacles.splice(i, 1);
+      }
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.life -= dt;
+        if (p.life <= 0) particles.splice(i, 1);
+      }
+
+      updateHUD();
+    }
+
+    /*************************************************************************
+     * 11. RENDERIZADO
+     *************************************************************************/
+    function drawBackground() {
+      const lvl = LEVELS[currentLevelIndex] || LEVELS[0];
+      const grad = ctx.createLinearGradient(0, 0, 0, groundY);
+      grad.addColorStop(0, rgb(lvl.skyTop));
+      grad.addColorStop(1, rgb(lvl.skyBot));
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, width, height);
+
+      // Estrellas
+      starsBg.forEach((s) => {
+        const a = 0.45 + 0.55 * Math.sin(s.twinkle);
+        ctx.fillStyle = `rgba(255,255,255,${a})`;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Nubes
+      cloudsBg.forEach((c) => {
+        ctx.save();
+        ctx.translate(c.x, c.y);
+        ctx.scale(c.scale, c.scale);
+        ctx.fillStyle = "rgba(255,255,255,0.24)";
+        ctx.beginPath();
+        ctx.arc(0, 0, 26, 0, Math.PI * 2);
+        ctx.arc(24, -8, 22, 0, Math.PI * 2);
+        ctx.arc(46, 2, 18, 0, Math.PI * 2);
+        ctx.arc(-22, 4, 18, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+
+      // Líneas de velocidad Mario Kart en niveles turbo
+      if (lvl.turbo && gameState === "playing") {
+        ctx.strokeStyle = "rgba(255,255,255,0.28)";
+        ctx.lineWidth = 3;
+        for (let i = 0; i < 6; i++) {
+          const ly = ((i * 97 + elapsed * 140) % (groundY - 40)) + 20;
+          const lx = width - (((elapsed * 950 + i * 230) % (width + 200)) - 100);
+          ctx.beginPath();
+          ctx.moveTo(lx, ly);
+          ctx.lineTo(lx + 75, ly);
+          ctx.stroke();
+        }
+      }
+
+      // Suelo del nivel
+      ctx.fillStyle = lvl.groundBase;
+      ctx.fillRect(0, groundY, width, height - groundY);
+      ctx.fillStyle = lvl.groundTop;
+      ctx.fillRect(0, groundY, width, 11);
+
+      if (lvl.turbo) {
+        const dashOffset = (elapsed * lvl.speed * 1.2) % 80;
+        ctx.fillStyle = "rgba(255,255,255,0.65)";
+        for (let x = -dashOffset; x < width + 80; x += 80) {
+          ctx.fillRect(x, groundY + 34, 42, 6);
+        }
+      }
+
+      // Florecitas decorativas
+      flowersBg.forEach((f) => {
+        ctx.font = `${f.size + 4}px sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.globalAlpha = 0.78;
+        ctx.fillText(f.type === "dahlia" ? "🌺" : "🌸", f.x, groundY + f.offsetY + 6);
+        ctx.globalAlpha = 1;
+      });
+    }
+
+    function drawCatCompanion(x, y, name, color, isOlder, bounceOffset) {
+      const bob = Math.sin(player.runPhase + bounceOffset) * 5;
+      ctx.save();
+      ctx.translate(x, y + bob);
+      const r = isOlder ? 14 : 11.5;
+
+      if (isOlder) {
+        // Misty (calicó: blanco, naranja y negro con ojos verde-miel y moñito)
+        ctx.strokeStyle = "#1f2937";
+        ctx.lineWidth = 2;
+        // Oreja izquierda (naranja)
+        ctx.fillStyle = "#e07a2f";
+        ctx.beginPath();
+        ctx.moveTo(-r * 0.75, -r * 0.3);
+        ctx.lineTo(-r * 0.92, -r * 1.32);
+        ctx.lineTo(-r * 0.1, -r * 0.75);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Oreja derecha (negra)
+        ctx.fillStyle = "#1f2937";
+        ctx.beginPath();
+        ctx.moveTo(r * 0.75, -r * 0.3);
+        ctx.lineTo(r * 0.92, -r * 1.32);
+        ctx.lineTo(r * 0.1, -r * 0.75);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Carita blanca base
+        ctx.fillStyle = "#fffdf9";
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Parche naranja (izquierda) y negro (derecha)
+        ctx.fillStyle = "#e07a2f";
+        ctx.beginPath();
+        ctx.arc(-r * 0.48, -r * 0.25, r * 0.42, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#1f2937";
+        ctx.beginPath();
+        ctx.arc(r * 0.48, -r * 0.22, r * 0.44, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Ojos verde-miel
+        ctx.fillStyle = "#84a957";
+        ctx.beginPath();
+        ctx.arc(-r * 0.35, -1, 2.7, 0, Math.PI * 2);
+        ctx.arc(r * 0.35, -1, 2.7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#111827";
+        ctx.beginPath();
+        ctx.arc(-r * 0.35, -1, 1.3, 0, Math.PI * 2);
+        ctx.arc(r * 0.35, -1, 1.3, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Moñito crema
+        ctx.fillStyle = "#e5e7d8";
+        ctx.strokeStyle = "#4b5563";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(-r * 0.45, -r * 0.88);
+        ctx.lineTo(-r * 0.82, -r * 1.12);
+        ctx.lineTo(-r * 0.82, -r * 0.65);
+        ctx.closePath();
+        ctx.moveTo(-r * 0.45, -r * 0.88);
+        ctx.lineTo(-r * 0.08, -r * 1.12);
+        ctx.lineTo(-r * 0.08, -r * 0.65);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      } else {
+        // Dinky (tuxedo: blanco y negro, franja blanca, ojos ámbar-verdosos y naricita rosada)
+        ctx.strokeStyle = "#111827";
+        ctx.lineWidth = 2;
+        ctx.fillStyle = "#1f2937";
+        ctx.beginPath();
+        ctx.moveTo(-r * 0.75, -r * 0.3);
+        ctx.lineTo(-r * 0.9, -r * 1.3);
+        ctx.lineTo(-r * 0.1, -r * 0.75);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(r * 0.75, -r * 0.3);
+        ctx.lineTo(r * 0.9, -r * 1.3);
+        ctx.lineTo(r * 0.1, -r * 0.75);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Carita blanca base
+        ctx.fillStyle = "#fffdf9";
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Parches negros tuxedo dejando franja blanca central
+        ctx.fillStyle = "#1f2937";
+        ctx.beginPath();
+        ctx.arc(-r * 0.48, -r * 0.25, r * 0.45, 0, Math.PI * 2);
+        ctx.arc(r * 0.48, -r * 0.25, r * 0.45, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Ojos ámbar-verdosos
+        ctx.fillStyle = "#d97706";
+        ctx.beginPath();
+        ctx.arc(-r * 0.34, -1, 2.7, 0, Math.PI * 2);
+        ctx.arc(r * 0.34, -1, 2.7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#84a957";
+        ctx.beginPath();
+        ctx.arc(-r * 0.34, -1, 1.8, 0, Math.PI * 2);
+        ctx.arc(r * 0.34, -1, 1.8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#111827";
+        ctx.beginPath();
+        ctx.arc(-r * 0.34, -1, 1.1, 0, Math.PI * 2);
+        ctx.arc(r * 0.34, -1, 1.1, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Naricita rosada
+        ctx.fillStyle = "#f9a8d4";
+        ctx.beginPath();
+        ctx.ellipse(0, 2.8, 2, 1.4, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.font = "bold 9px Quicksand, sans-serif";
+      ctx.fillStyle = "rgba(255,255,255,0.92)";
+      ctx.textAlign = "center";
+      ctx.fillText(name, 0, -r - 8);
+      ctx.restore();
+    }
+
+    function drawKirbyPlayer() {
+      const shadowScale = Math.max(0.45, 1 - (groundY - player.radius - player.y) / 220);
+      ctx.fillStyle = "rgba(0,0,0,0.22)";
+      ctx.beginPath();
+      ctx.ellipse(player.x, groundY + 4, player.radius * shadowScale, 6 * shadowScale, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.save();
+      ctx.translate(player.x, player.y);
+      if (hitInvuln > 0 && Math.floor(hitInvuln * 12) % 2 === 0) ctx.globalAlpha = 0.65;
+
+      const sx = 2 - player.squash;
+      const sy = player.squash;
+      ctx.scale(sx, sy);
+
+      const r = player.radius;
+      const footSwing = Math.sin(player.runPhase) * 9;
+      const b = currentBias || LEVEL_BIASES[0][0];
+
+      // Accesorio trasero (orejas)
+      if (b.accessory === "bunny") {
+        ctx.fillStyle = b.bodyLight;
+        ctx.strokeStyle = b.bodyDark;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(-9, -r * 1.15, 5.5, 13, -0.15, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.ellipse(9, -r * 1.15, 5.5, 13, 0.15, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      } else if (b.accessory === "fox") {
+        ctx.fillStyle = b.bodyDark;
+        ctx.beginPath();
+        ctx.moveTo(-r * 0.65, -r * 0.5);
+        ctx.lineTo(-r * 0.9, -r * 1.45);
+        ctx.lineTo(-r * 0.1, -r * 0.85);
+        ctx.closePath();
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(r * 0.65, -r * 0.5);
+        ctx.lineTo(r * 0.9, -r * 1.45);
+        ctx.lineTo(r * 0.1, -r * 0.85);
+        ctx.closePath();
+        ctx.fill();
+      } else if (b.accessory === "puppy") {
+        ctx.fillStyle = b.hair;
+        ctx.beginPath();
+        ctx.ellipse(-r * 0.92, -4, 7, 13, -0.35, 0, Math.PI * 2);
+        ctx.ellipse(r * 0.92, -4, 7, 13, 0.35, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.fillStyle = b.foot;
+      ctx.beginPath();
+      ctx.ellipse(-9 + footSwing, r * 0.82, 10, 6.5, 0, 0, Math.PI * 2);
+      ctx.ellipse(9 - footSwing, r * 0.82, 10, 6.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = b.bodyMid;
+      ctx.beginPath();
+      ctx.ellipse(-r * 0.9, Math.sin(player.runPhase) * 4, 8, 6, -0.4, 0, Math.PI * 2);
+      ctx.ellipse(r * 0.9, -Math.sin(player.runPhase) * 4, 8, 6, 0.4, 0, Math.PI * 2);
+      ctx.fill();
+
+      const bodyGrad = ctx.createRadialGradient(-8, -10, 4, 0, 0, r);
+      bodyGrad.addColorStop(0, b.bodyLight);
+      bodyGrad.addColorStop(0.65, b.bodyMid);
+      bodyGrad.addColorStop(1, b.bodyDark);
+      ctx.fillStyle = bodyGrad;
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = b.bodyDark;
+      ctx.stroke();
+
+      // Accesorio frontal (corona, moño, estrella, flor, corazón)
+      if (b.accessory === "crown") {
+        ctx.fillStyle = "#fde047";
+        ctx.strokeStyle = "#ca8a04";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-12, -r + 3);
+        ctx.lineTo(-10, -r - 12);
+        ctx.lineTo(-4, -r - 5);
+        ctx.lineTo(0, -r - 14);
+        ctx.lineTo(4, -r - 5);
+        ctx.lineTo(10, -r - 12);
+        ctx.lineTo(12, -r + 3);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      } else if (b.accessory === "bow") {
+        ctx.fillStyle = "#ff5d8f";
+        ctx.beginPath();
+        ctx.moveTo(0, -r + 2);
+        ctx.lineTo(-12, -r - 6);
+        ctx.lineTo(-12, -r + 8);
+        ctx.closePath();
+        ctx.moveTo(0, -r + 2);
+        ctx.lineTo(12, -r - 6);
+        ctx.lineTo(12, -r + 8);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = "#fff";
+        ctx.beginPath();
+        ctx.arc(0, -r + 2, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (b.accessory === "star" || b.accessory === "flower" || b.accessory === "heart") {
+        ctx.font = "16px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(b.accessory === "star" ? "⭐" : b.accessory === "flower" ? "🌸" : "💖", 0, -r - 2);
+      }
+
+      ctx.fillStyle = "#1e293b";
+      ctx.beginPath();
+      ctx.ellipse(-7, -4, 3.8, 7.2, 0, 0, Math.PI * 2);
+      ctx.ellipse(7, -4, 3.8, 7.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.ellipse(-7, -7, 1.8, 3, 0, 0, Math.PI * 2);
+      ctx.ellipse(7, -7, 1.8, 3, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = b.cheek;
+      ctx.globalAlpha = 0.65;
+      ctx.beginPath();
+      ctx.ellipse(-14, 3, 5, 2.8, 0, 0, Math.PI * 2);
+      ctx.ellipse(14, 3, 5, 2.8, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+
+      ctx.strokeStyle = "#1e293b";
+      ctx.lineWidth = 2;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.arc(0, 3, 4.5, 0.1 * Math.PI, 0.9 * Math.PI);
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function drawEntities() {
+      collectibles.forEach((c) => {
+        ctx.save();
+        ctx.translate(c.x, c.y);
+
+        const auraColor =
+          c.type === "memory" ? "rgba(253,224,71,0.45)" :
+          c.type === "dahlia" ? "rgba(251,113,133,0.32)" : "rgba(167,243,208,0.36)";
+        ctx.fillStyle = auraColor;
+        ctx.beginPath();
+        ctx.arc(0, 0, c.radius + 7, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.font = c.type === "memory" ? "29px sans-serif" : "25px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(c.type === "memory" ? "📖" : c.type === "dahlia" ? "🌺" : "🌸", 0, 1);
+        ctx.restore();
+      });
+
+      obstacles.forEach((o) => {
+        ctx.save();
+        ctx.translate(o.x, o.y);
+        if (o.hit) ctx.globalAlpha = 0.4;
+
+        if (o.type === "cloud") {
+          ctx.fillStyle = "#64748b";
+          ctx.beginPath();
+          ctx.arc(0, -4, 18, 0, Math.PI * 2);
+          ctx.arc(-14, 4, 13, 0, Math.PI * 2);
+          ctx.arc(14, 4, 13, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = "#f8fafc";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(-8, -4);
+          ctx.lineTo(-2, -1);
+          ctx.moveTo(8, -4);
+          ctx.lineTo(2, -1);
+          ctx.stroke();
+        } else if (o.type === "drone") {
+          ctx.fillStyle = "#0f172a";
+          ctx.strokeStyle = "#38bdf8";
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(0, 0, 14, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.font = "16px sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText("⚡", 0, 1);
+        } else {
+          ctx.fillStyle = "#f43f5e";
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.roundRect(-18, -14, 36, 30, 10);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "bold 11px Quicksand, sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText("KM", 0, 2);
+        }
+        ctx.restore();
+      });
+
+      particles.forEach((p) => {
+        ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+
+      victoryParticles.forEach((p) => {
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.r, -p.r * 0.5, p.r * 2, p.r);
+        ctx.restore();
+      });
+    }
+
+    function render() {
+      ctx.clearRect(0, 0, width, height);
+      drawBackground();
+
+      if (gameState === "playing") {
+        drawCatCompanion(player.x - 52, groundY - 14, "Misty", "#fffdf9", true, 0.8);
+        drawCatCompanion(player.x - 92, groundY - 11.5, "Dinky", "#ffe5d9", false, 2.2);
+        drawKirbyPlayer();
+      }
+
+      drawEntities();
+    }
+
+    function gameLoop(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000 || 0.016);
+      lastTime = now;
+      update(dt);
+      render();
+      requestAnimationFrame(gameLoop);
+    }
+
+    window.onload = function () {
+      lastTime = performance.now();
+      requestAnimationFrame(gameLoop);
+    };
+  </script>
+</body>
+</html>
